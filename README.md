@@ -1,10 +1,11 @@
-# AgentArch configuration
+# Repo Companion AgentArch configuration
 
-This repository is the AgentArch workspace configuration: the tree the AgentArch
-control plane loads, validates into an immutable snapshot, and runs agent work
-against. The repository root **is** the factory source tree. A run records the
-digest of the version published from it, so this repository is the reviewable
-description of how AgentArch's own implementation work happens.
+This repository is the AgentArch workspace configuration for Repo Companion:
+the tree the AgentArch control plane loads, validates into an immutable
+snapshot, and runs agent work against. The repository root **is** the factory
+source tree. A run records the digest of the version published from it, so this
+repository is the reviewable description of how Repo Companion implementation
+work happens.
 
 It is public on purpose: it contains no credentials and no machine-specific
 values, and the same tree works on any installation.
@@ -15,11 +16,14 @@ values, and the same tree works on any installation.
 .
 ├── catalog.yaml                          platform-owned: bundles and models
 ├── companion/                            workspace id is the folder name
-│   ├── factory.yaml                      defaults and run policy
+│   ├── factory.yaml                      defaults, board mapping and run policy
+│   ├── squad.yaml                        card columns, stages and limits
+│   ├── members.yaml                      GitHub login to member attribution
 │   ├── agents/
-│   │   └── implementation.yaml           how an implementation run works
+│   │   ├── implementation.yaml           coding agent for the companion repo
+│   │   └── verifier.yaml                 independent verifier agent
 │   └── skills/
-│       └── verify-platform-change/
+│       └── verify-companion-change/
 │           └── SKILL.md                  verification checklist
 ├── .github/workflows/validate.yml        runs the platform's loader in CI
 ├── CODEOWNERS                            who reviews which folder
@@ -40,6 +44,18 @@ field. Comments and ordering are free; they never change a version.
   maximum, a default budget of $5.00 with a $20.00 maximum, and an approval gate
   that must be answered within 3600 s. A create request above the workspace
   maximum is refused, not clamped.
+- **Board routing.** `companion/factory.yaml` maps the workspace to GitHub
+  project 1 (`RepoCompanion`) in the `repocompanion` organization. The project
+  credential stays in the platform-owned Secret and never appears here.
+  `companion/squad.yaml` routes card columns: moving a card into `Todo` starts
+  the `implementation` coding agent; success moves to `Verify` for an
+  independent verifier run; a verified pass moves to `Review`, a human gate for
+  `bolacha`; a failure moves to `Blocked` for bounded rework. `In Progress` and
+  `Done` record a stage without starting work. The mapping is pinned into a run
+  at create, so editing a column affects the next run, not one already in
+  flight.
+- **Attribution.** `companion/members.yaml` maps the GitHub login `bolacha` to
+  the stable member id `member-bolacha` for card, run, and ledger attribution.
 - **Agents.** `companion/agents/*.yaml` describes one run: its name, runtime,
   model, selected skills, and instructions.
 - **Skill content.** `companion/skills/<name>/SKILL.md` is UTF-8 text published
@@ -49,14 +65,6 @@ field. Comments and ordering are free; they never change a version.
 - **The catalogue names.** `catalog.yaml` declares the bundles and models the
   workspace may reference. It is in this repository so a change is reviewable,
   but it is platform-owned: review it as a platform change.
-
-**Board mapping.** `companion/factory.yaml` maps the workspace to GitHub project
-1 (`AgentArch implementation`) in the `agentarchdev` organization: a successful
-run moves its card to `Review`, because a draft pull request is the work
-product, and a failed run moves it to `Todo`. The project
-credential stays in the platform-owned Secret and never appears here. The
-mapping is pinned into a run at create, so editing a column affects the next
-run, not one already in flight.
 
 ## What stays with the platform
 
@@ -81,48 +89,43 @@ This tree cannot change, and must never contain:
 ## Changing a workspace
 
 1. Branch, edit the tree, and open a pull request against `main`. A change to
-   `companion/` needs only the workspace owner, except `companion/lessons/`,
-   which is gated like a platform change; a change to `catalog.yaml`, the
-   workflow, or this README follows `CODEOWNERS` and needs the platform owner.
+   `companion/agents/`, `companion/skills/`, `companion/factory.yaml`,
+   `companion/squad.yaml`, or `companion/members.yaml` needs the workspace
+   owner's review; a change to `catalog.yaml`, the workflow, or this README
+   follows `CODEOWNERS` and needs the platform owner. Open changes as pull
+   requests; do not push directly to `main`.
 2. `.github/workflows/validate.yml` calls
-   `agentarchdev/agentarch/.github/workflows/factory-validate.yml@main`, which
-   runs the same `factoryctl validate` the platform runs at publish, from the
-   digest-pinned validator image named in the workflow. A tree that would not
-   load fails the pull request with the file and the field named, so the bad
-   definition never reaches the platform.
+   `agentarchdev/agentarch/.github/workflows/factory-validate.yml` pinned to a
+   platform commit, which runs the same `factoryctl validate` the platform runs
+   at publish, from the digest-pinned validator image named in the workflow. A
+   tree that would not load fails the pull request with the file and the field
+   named, so the bad definition never reaches the platform.
 3. Merge. The platform's watcher republishes on its sync interval, so the next
    run uses the new version without a restart. A run already in flight keeps the
    version it started with.
 
-`main` is protected by review: do not push a change to it directly.
-
 ## Catalogue images are pinned by digest
 
 The `coding` bundle, the workspace default, imports
-`ghcr.io/agentarchdev/agentarch/coding-harness@sha256:bcd95b8e2b9a59bfbec9dac23a344e5b27d57de86cf148b722319cc4d461ddfe`.
-That is the digest the platform's `runtime-image` workflow printed and verified
-when it built git tag `runtime-v0.1.3` (image tag `0.1.3`);
-`docker buildx imagetools inspect ghcr.io/agentarchdev/agentarch/coding-harness:0.1.3`
-prints the same manifest-index digest.
+`ghcr.io/agentarchdev/agentarch/coding-harness@sha256:4f27cafa3efad9ef06a1f9ca1954741b8898a50ee594b342595cbb55272502ea`.
+That is the digest of the `0.4.0` multi-arch publish built from commit `8310640`
+by the `runtime-image.yml` workflow_dispatch run `49703428772`.
+
+The `verify` bundle imports
+`ghcr.io/agentarchdev/agentarch/verify-runner@sha256:684b28eb914c9556dce160b7d572d534b8e3539e983dc1bffb4da9b782a49a4b`.
+That is the digest of the `runtime-v0.3.0` publish. Its configured checks for
+this repository are `go test ./...`, `go vet ./...`, and `go build ./...`.
 
 The `stub-shell` bundle imports
 `busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662`.
 That is the manifest-index digest of `busybox:1.36` on Docker Hub, resolved from
-the registry API rather than copied from a tag:
+the registry API rather than copied from a tag.
 
-```sh
-token=$(curl -s "https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/busybox:pull" \
-  | python3 -c 'import sys,json; print(json.load(sys.stdin)["token"])')
-curl -sI -H "Authorization: Bearer $token" \
-  -H "Accept: application/vnd.oci.image.index.v1+json" \
-  https://registry-1.docker.io/v2/library/busybox/manifests/1.36 \
-  | grep -i docker-content-digest
-```
-
-The `docker-content-digest` response header is the digest recorded here. A tag
-would let the image move under a fixed version, so the version would no longer
-describe what actually ran. To update an image, resolve the new digest the same
-way, replace exactly that line, and explain the update in the pull request.
+A tag would let the image move under a fixed version, so the version would no
+longer describe what actually ran. To update an image, resolve the new digest
+the same way, replace exactly that line, explain the update in the pull
+request, and update the validator image in the same change when the platform
+catalogue's digest changes.
 
 ## Validate locally
 
@@ -132,7 +135,7 @@ platform and no Go toolchain. From the repository root:
 ```sh
 docker run --rm --network none \
   -v "$PWD":/config:ro \
-  ghcr.io/agentarchdev/agentarch/factoryctl@sha256:138204537fcb0d4c50af8f4ed1482581aff4610e36e3f2b5771d1327846a448f \
+  ghcr.io/agentarchdev/agentarch/factoryctl@sha256:46cea1e1dce3573c05e5207db856759fa11975210f0d43ad8891645f5bf8d4c7 \
   validate --source=/config
 ```
 

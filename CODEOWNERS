@@ -8,7 +8,7 @@
 /CODEOWNERS               @bolacha
 /README.md                @bolacha
 
-# The AgentArch workspace: defaults, policy, agents and skill content.
+# The Repo Companion workspace: defaults, board routing, agents and skill content.
 /companion/              @bolacha
 
 # Lessons are gated like the mechanism: a lesson change needs the owner's review

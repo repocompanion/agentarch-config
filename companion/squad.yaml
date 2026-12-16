@@ -1,0 +1,43 @@
+# Card routing for the Repo Companion board (project 1 in the repocompanion
+# organization). Moving a card into Todo starts an implementation run; a
+# verified change lands in Review for a human gate; failures land in Blocked
+# for bounded rework.
+leader: implementation
+members:
+  - role: developer
+    agent: implementation
+  - role: verifier
+    agent: verifier
+stages:
+  - column: Todo
+    action: agent
+    role: developer
+    priority: 10
+    on_success: Verify
+    on_failure: Blocked
+  - column: Verify
+    action: verify
+    role: verifier
+    priority: 20
+    on_success: Review
+    on_failure: Blocked
+  - column: In Progress
+    action: none
+    priority: 25
+  - column: Blocked
+    action: agent
+    role: developer
+    priority: 30
+  - column: Review
+    action: human
+    approvers:
+      - bolacha
+    priority: 40
+  - column: Done
+    action: none
+    priority: 50
+limits:
+  max_attempts: 3
+  human_timeout_seconds: 3600
+children:
+  enabled: false

@@ -13,9 +13,9 @@ permissions:
 jobs:
   factory:
     name: factory tree
-    uses: agentarchdev/agentarch/.github/workflows/factory-validate.yml@main
+    uses: agentarchdev/agentarch/.github/workflows/factory-validate.yml@434c4721513a676a4291bb3108263fdeb0fa3fab
     with:
       source-path: .
-      # factoryctl 0.2.0 understands lesson files in a workspace. Pinned by
-      # digest so a review validates against the loader that will publish the tree.
-      validator-image: ghcr.io/agentarchdev/agentarch/factoryctl@sha256:138204537fcb0d4c50af8f4ed1482581aff4610e36e3f2b5771d1327846a448f
+      # factoryctl 0.3.1, pinned by digest for platform commit 434c472 so a
+      # review validates against the loader that will publish the tree.
+      validator-image: ghcr.io/agentarchdev/agentarch/factoryctl@sha256:46cea1e1dce3573c05e5207db856759fa11975210f0d43ad8891645f5bf8d4c7

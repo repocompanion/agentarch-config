@@ -1,31 +1,68 @@
-# Platform-owned catalogue. A workspace file may name what appears here and
-# nothing else: the images, the model allowance and the injected environment
-# stay with the platform, even though this file lives beside the workspace.
-#
-# Every catalogue image is pinned by digest. A tag would let the image move
-# under a fixed configuration version, so the version would stop describing
-# what actually ran. See README.md for how the digest was resolved.
+# Platform-owned catalogue. A team file may name what appears here and nothing
+# else: credentials and the model allowance stay with the platform, and a
+# workspace's runtime.yaml may replace a bundle's image only with a digest from
+# a registry in ALLOWED_IMAGE_REGISTRIES.
 bundles:
   stub-shell:
+    # The acceptance runner. A real bundle pins a versioned runner image and
+    # the tools it ships; the shell runner only proves the runtime path.
+    # Digest-pinned: a tag would make the snapshot's digest lie about what runs.
     image: busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
     default_model: deepseek-flash
     models:
       - deepseek-flash
       - deepseek-chat
+    skills:
+      - go-testing
     env:
       - name: AGENTARCH_RUNNER
         value: stub-shell
   coding:
-    # The platform's coding harness, published from the runtime-v0.1.3 tag.
-    # Digest-pinned like every catalogue image: a tag would let the image move
-    # under a fixed configuration version.
+    # The coding harness. Its image prints the result, pull-request, and
+    # head-commit markers and runs its own gate; the pod carries the resource
+    # profile and the execution cap a checkout needs. Digest-pinned from the
+    # 0.4.0 multi-arch publish, built from commit 8310640 by the
+    # runtime-image.yml workflow_dispatch run 49703428772, which adds
+    # pull-request follow-up mode (AGENTARCH_BRANCH, AGENTARCH_FEEDBACK,
+    # no_change stop) and the nonce frame around the wrapper markers; a tag
+    # would make the snapshot's digest lie about what runs.
     kind: coding
-    image: ghcr.io/agentarchdev/agentarch/coding-harness@sha256:bcd95b8e2b9a59bfbec9dac23a344e5b27d57de86cf148b722319cc4d461ddfe
+    image: ghcr.io/agentarchdev/agentarch/coding-harness@sha256:4f27cafa3efad9ef06a1f9ca1954741b8898a50ee594b342595cbb55272502ea
     default_model: deepseek-flash
     models:
       - deepseek-flash
       - deepseek-chat
+    skills:
+      - go-testing
     max_execution_seconds: 2400
+    resources:
+      requests:
+        cpu: 500m
+        memory: 1Gi
+      limits:
+        cpu: "2"
+        memory: 4Gi
+        ephemeral-storage: 8Gi
+  verify:
+    # The independent verifier. It fetches the exact target commit read-only,
+    # runs the checks in this list, asks the verifier model for a review, and
+    # emits pass/fail findings markers. Digest-pinned from the runtime-v0.3.0
+    # publish; a tag would make the snapshot's digest lie about what runs.
+    # These checks run in the Repo Companion repository with the runner's Go
+    # toolchain; module downloads use the egress proxy's Go module host allow-list.
+    kind: verify
+    image: ghcr.io/agentarchdev/agentarch/verify-runner@sha256:684b28eb914c9556dce160b7d572d534b8e3539e983dc1bffb4da9b782a49a4b
+    default_model: deepseek-flash
+    models:
+      - deepseek-flash
+      - deepseek-chat
+    skills:
+      - go-testing
+    checks:
+      - go test ./...
+      - go vet ./...
+      - go build ./...
+    max_execution_seconds: 1200
     resources:
       requests:
         cpu: 500m
