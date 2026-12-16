@@ -9,8 +9,8 @@
 /README.md                @bolacha
 
 # The AgentArch workspace: defaults, policy, agents and skill content.
-/agentarch/               @bolacha
+/companion/              @bolacha
 
 # Lessons are gated like the mechanism: a lesson change needs the owner's review
 # even though it lives inside the workspace.
-/agentarch/lessons/       @bolacha
+/companion/lessons/      @bolacha

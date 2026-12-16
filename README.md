@@ -14,7 +14,7 @@ values, and the same tree works on any installation.
 ```text
 .
 ├── catalog.yaml                          platform-owned: bundles and models
-├── agentarch/                            workspace id is the folder name
+├── companion/                            workspace id is the folder name
 │   ├── factory.yaml                      defaults and run policy
 │   ├── agents/
 │   │   └── implementation.yaml           how an implementation run works
@@ -32,17 +32,17 @@ field. Comments and ordering are free; they never change a version.
 
 ## What this tree controls
 
-- **Workspace defaults.** `agentarch/factory.yaml` names the runtime bundle and
+- **Workspace defaults.** `companion/factory.yaml` names the runtime bundle and
   model an agent inherits when it names none. A default is a fallback, not a
   constraint: an agent may choose anything the catalogue allows.
-- **Run policy.** `agentarch/factory.yaml`'s `policy:` block bounds and gates
+- **Run policy.** `companion/factory.yaml`'s `policy:` block bounds and gates
   every run in the workspace: a default timeout of 1800 s with a 2400 s
   maximum, a default budget of $5.00 with a $20.00 maximum, and an approval gate
   that must be answered within 3600 s. A create request above the workspace
   maximum is refused, not clamped.
-- **Agents.** `agentarch/agents/*.yaml` describes one run: its name, runtime,
+- **Agents.** `companion/agents/*.yaml` describes one run: its name, runtime,
   model, selected skills, and instructions.
-- **Skill content.** `agentarch/skills/<name>/SKILL.md` is UTF-8 text published
+- **Skill content.** `companion/skills/<name>/SKILL.md` is UTF-8 text published
   as an immutable ConfigMap and mounted read-only for the run. A skill named in
   an agent must resolve to either a bundle skill or a workspace skill, not both.
   The bounds are 256 KiB per skill and 768 KiB per workspace.
@@ -50,7 +50,7 @@ field. Comments and ordering are free; they never change a version.
   workspace may reference. It is in this repository so a change is reviewable,
   but it is platform-owned: review it as a platform change.
 
-**Board mapping.** `agentarch/factory.yaml` maps the workspace to GitHub project
+**Board mapping.** `companion/factory.yaml` maps the workspace to GitHub project
 1 (`AgentArch implementation`) in the `agentarchdev` organization: a successful
 run moves its card to `Review`, because a draft pull request is the work
 product, and a failed run moves it to `Todo`. The project
@@ -81,7 +81,7 @@ This tree cannot change, and must never contain:
 ## Changing a workspace
 
 1. Branch, edit the tree, and open a pull request against `main`. A change to
-   `agentarch/` needs only the workspace owner, except `agentarch/lessons/`,
+   `companion/` needs only the workspace owner, except `companion/lessons/`,
    which is gated like a platform change; a change to `catalog.yaml`, the
    workflow, or this README follows `CODEOWNERS` and needs the platform owner.
 2. `.github/workflows/validate.yml` calls
