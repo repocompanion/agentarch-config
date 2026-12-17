@@ -1,0 +1,21 @@
+name: validate
+
+# Runs the platform's own loader against this tree. The validator repository is
+# public, so the checkout needs no token and this workflow needs no secret.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  factory:
+    name: factory tree
+    uses: agentarchdev/agentarch/.github/workflows/factory-validate.yml@ad6073c405b9baf97ec43714207ebee2874b1a8d
+    with:
+      source-path: .
+      # factoryctl v0.4.0, pinned by digest, matches the published loader that
+      # validates this catalogue-only tree for the clean install.
+      validator-image: ghcr.io/agentarchdev/agentarch/factoryctl@sha256:d8b02585544627ae97da4ecc94de275fce574e1e398b0d00eaf87a31128f4564

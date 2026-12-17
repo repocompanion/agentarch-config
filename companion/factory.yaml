@@ -1,0 +1,30 @@
+# Workspace defaults and run policy for Repo Companion implementation work.
+# An agent file overrides either default.
+runtime: coding
+model: deepseek-flash
+
+# The project this workspace moves cards on. The project number is quoted: it
+# is a string, and an unquoted number fails the load. The credential stays in
+# the platform-owned Secret; this file never names a Secret. A verified coding
+# run lands in Review for a human gate; a failure lands in Blocked for rework.
+board:
+  provider: github
+  project_number: "1"
+  success_column: Review
+  failure_column: Blocked
+
+# Bounds and gate for every run in this workspace. The platform keeps its own
+# ceilings: a value above them fails publish, so this file cannot grant itself
+# an unbounded run. The timeout fits the verify bundle's 1200 s execution cap
+# and stays below the coding bundle's 2400 s cap. Approval is not required for
+# runs in this workspace; the approval window remains valid at 3600 s.
+policy:
+  timeout:
+    default_seconds: 900
+    max_seconds: 1200
+  budget_usd:
+    default: 5.00
+    max: 20.00
+  approval:
+    required: false
+    timeout_seconds: 3600

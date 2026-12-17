@@ -1,0 +1,16 @@
+# A change to the catalogue or the mechanism needs the platform owner; a change
+# to the workspace is the workspace owner's. GitHub applies the last matching
+# pattern, so more specific paths come after the general ones.
+
+# Platform-owned: the catalogue, the CI wiring and this file.
+/catalog.yaml             @bolacha
+/.github/workflows/       @bolacha
+/CODEOWNERS               @bolacha
+/README.md                @bolacha
+
+# The Repo Companion workspace: defaults, board routing, agents and skill content.
+/companion/              @bolacha
+
+# Lessons are gated like the mechanism: a lesson change needs the owner's review
+# even though it lives inside the workspace.
+/companion/lessons/      @bolacha

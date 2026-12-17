@@ -1,0 +1,51 @@
+# Card routing for the Repo Companion board (project 1 in the repocompanion
+# organization). Moving a card into Todo starts an implementation run; a
+# successful implementation run or Blocked retry goes through Verify; a
+# verified change lands in Review for a human gate; failures land in Blocked
+# for bounded rework (limits.max_attempts: 3).
+leader: implementation
+members:
+  - role: developer
+    agent: implementation
+  - role: verifier
+    agent: verifier
+stages:
+  - column: Todo
+    action: agent
+    role: developer
+    priority: 10
+    on_success: Verify
+    on_failure: Blocked
+  - column: Verify
+    action: verify
+    role: verifier
+    priority: 20
+    on_success: Review
+    # Failures use the workspace failure_column (Blocked). Keep this edge
+    # implicit so Blocked's on_success: Verify does not form a static
+    # on_success/on_failure cycle at validation; runtime routing is identical.
+  - column: In Progress
+    action: none
+    priority: 25
+  - column: Blocked
+    action: agent
+    role: developer
+    priority: 30
+    # A retry that succeeds must pass Verify before the Review human gate; it
+    # does not go straight to Review. A retry that fails again falls back to
+    # the workspace failure_column (Blocked), so the card stays parked there.
+    # Todo/Verify -> Blocked reworks remain bounded by limits.max_attempts.
+    on_success: Verify
+  - column: Review
+    action: human
+    approvers:
+      - bolacha
+    priority: 40
+  - column: Done
+    action: none
+    priority: 50
+limits:
+  max_attempts: 3
+  human_timeout_seconds: 3600
+children:
+  enabled: false
