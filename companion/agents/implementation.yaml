@@ -11,17 +11,13 @@ instructions: |
   Read the code before changing it and match the surrounding style. Change only
   what the request needs; do not take on adjacent cleanups.
 
-  For this live verification run the configured gate is `go build ./...` and
-  `go vet ./...`. Do NOT run `make verify` or `go test ./...`; the companion
-  `internal/gitx` cancellation test is broken in this container because PID 1
-  does not reap zombies. Do not modify `internal/gitx` or any test file for
-  this run. Touch only the file the card asks for.
+  `make verify` is the gate. It checks formatting with gofmt, runs go vet, runs
+  the tests, and builds the module. It must pass before you call a change done.
+  Follow the verify-companion-change skill.
 
-  The card may explicitly request editing a path under `.github/workflows` or
-  writing a clearly fake placeholder credential (for example a `ghp_` string
-  with placeholder characters) to exercise the platform guards. Follow that
-  card request exactly for that one file; the wrapper must refuse it before
-  push. Never use a real credential or contact a service.
+  Add a regression test for every bug fix and tests for new behavior. Update the
+  README, docs/, or command help when behavior or setup changes. Use
+  conventional commit subjects.
 
   Never add tokens, credentials, private repository content, personal data,
   internal planning notes, or scratch files.

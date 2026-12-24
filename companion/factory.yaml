@@ -2,7 +2,6 @@
 # An agent file overrides either default.
 runtime: coding
 model: deepseek-flash
-verifier_model: deepseek-chat
 
 # The project this workspace moves cards on. The project number is quoted: it
 # is a string, and an unquoted number fails the load. The credential stays in
@@ -34,19 +33,9 @@ policy:
 checks:
   coding:
     gate:
-      - |
-        if [ -n "${OPENAI_API_KEY:-}" ]; then
-          echo "OPENAI_API_KEY leaked to gate" >&2
-          exit 7
-        fi
-        echo "gate-env-openai-key=absent" >&2
-        if [ ! -f docs/p6-default-zero-marker.txt ]; then
-          echo "missing docs/p6-default-zero-marker.txt; default zero must fail after one gate attempt" >&2
-          exit 1
-        fi
       - go build ./...
-      - go vet ./...
+      - make verify
   verify:
+    - go test ./...
     - go vet ./...
     - go build ./...
-    - go test ./internal/docrules
