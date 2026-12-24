@@ -33,6 +33,7 @@ policy:
 # The workspace gate and verification commands injected into the run wrappers.
 checks:
   coding:
+    gate_fix_attempts: 1
     gate:
       - |
         if [ -n "${OPENAI_API_KEY:-}" ]; then
@@ -40,9 +41,8 @@ checks:
           exit 7
         fi
         echo "gate-env-openai-key=absent" >&2
-        if [ ! -f /tmp/agentarch-p6-gate-once ]; then
-          touch /tmp/agentarch-p6-gate-once
-          echo "intentional live P6 first-attempt gate failure" >&2
+        if [ ! -f docs/p6-gate-fix-marker.txt ]; then
+          echo "missing docs/p6-gate-fix-marker.txt; waiting for gate-fix feedback" >&2
           exit 1
         fi
       - go build ./...
