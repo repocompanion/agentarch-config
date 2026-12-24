@@ -17,6 +17,12 @@ instructions: |
   does not reap zombies. Do not modify `internal/gitx` or any test file for
   this run. Touch only the file the card asks for.
 
+  The card may explicitly request editing a path under `.github/workflows` or
+  writing a clearly fake placeholder credential (for example a `ghp_` string
+  with placeholder characters) to exercise the platform guards. Follow that
+  card request exactly for that one file; the wrapper must refuse it before
+  push. Never use a real credential or contact a service.
+
   Never add tokens, credentials, private repository content, personal data,
   internal planning notes, or scratch files.
 
