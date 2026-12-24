@@ -41,15 +41,11 @@ stages:
     approvers:
       - bolacha
     priority: 40
-    reviewers: members
-    escalation:
-      - bolacha
   - column: Done
     action: none
     priority: 50
 limits:
   max_attempts: 3
-  human_timeout_seconds: 20
-  human_escalation_seconds: 40
+  human_timeout_seconds: 3600
 children:
   enabled: false
