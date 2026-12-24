@@ -41,8 +41,7 @@ stages:
     approvers:
       - bolacha
     priority: 40
-    reviewers: codeowners
-    reviewer_paths: ["*"]
+    reviewers: members
     escalation:
       - bolacha
   - column: Done
