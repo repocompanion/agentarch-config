@@ -45,7 +45,7 @@ stages:
     action: none
     priority: 50
 limits:
-  max_attempts: 3
+  max_attempts: 1
   human_timeout_seconds: 3600
 children:
   enabled: false
