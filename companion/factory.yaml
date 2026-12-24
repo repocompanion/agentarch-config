@@ -1,7 +1,8 @@
 # Workspace defaults and run policy for Repo Companion implementation work.
 # An agent file overrides either default.
-runtime: coding
+runtime: stub-shell
 model: deepseek-flash
+verifier_model: deepseek-flash
 
 # The project this workspace moves cards on. The project number is quoted: it
 # is a string, and an unquoted number fails the load. The credential stays in
@@ -12,6 +13,17 @@ board:
   project_number: "1"
   success_column: Review
   failure_column: Blocked
+  pull:
+    columns: [Todo]
+
+intake:
+  issues:
+    labels: [agentarch-intake]
+    stage: Todo
+  signal:
+    stage: Todo
+  revert:
+    stage: Todo
 
 # Bounds and gate for every run in this workspace. The platform keeps its own
 # ceilings: a value above them fails publish, so this file cannot grant itself
@@ -28,10 +40,13 @@ policy:
   approval:
     required: false
     timeout_seconds: 3600
+  concurrency:
+    max_runs: 1
 
 # The workspace gate and verification commands injected into the run wrappers.
 checks:
   coding:
+    gate_fix_attempts: 1
     gate:
       - go build ./...
       - make verify
