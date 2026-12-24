@@ -28,3 +28,14 @@ policy:
   approval:
     required: false
     timeout_seconds: 3600
+
+# The workspace gate and verification commands injected into the run wrappers.
+checks:
+  coding:
+    gate:
+      - go build ./...
+      - make verify
+  verify:
+    - go test ./...
+    - go vet ./...
+    - go build ./...
