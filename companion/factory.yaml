@@ -2,6 +2,7 @@
 # An agent file overrides either default.
 runtime: coding
 model: deepseek-flash
+verifier_model: deepseek-chat
 
 # The project this workspace moves cards on. The project number is quoted: it
 # is a string, and an unquoted number fails the load. The credential stays in
