@@ -21,12 +21,12 @@ bundles:
     # The coding harness. Its image prints result, pull-request, outcome,
     # report, and head-commit markers and executes the injected gate commands;
     # the pod carries the resource profile and execution cap a checkout needs.
-    # Digest-pinned from the 0.8.1 multi-arch publish (injected gate commands,
+    # Digest-pinned from the 0.8.2 multi-arch publish (injected gate commands,
     # framed report markers, configurable in-pod gate-fix retries, and
     # mounted-secret diff scanning); a tag would make the snapshot's digest lie
     # about what runs.
     kind: coding
-    image: ghcr.io/agentarchdev/agentarch/coding-harness@sha256:0279f8230e7e1f82343287e50f55c624b99d226d7daac1ccfd62a5838c08f554
+    image: ghcr.io/agentarchdev/agentarch/coding-harness@sha256:61ab79452c33d7f2c257f00bb7d20aff1baf25ff5ce660388abdea37141c2262
     default_model: deepseek-flash
     models:
       - deepseek-flash
@@ -53,7 +53,7 @@ bundles:
     # These checks run in the Repo Companion repository with the runner's Go
     # toolchain; module downloads use the egress proxy's Go module host allow-list.
     kind: verify
-    image: ghcr.io/agentarchdev/agentarch/verify-runner@sha256:7f790e09fba2ef3dd739de495558fea10062c9b13808349cb71797256a351bf2
+    image: ghcr.io/agentarchdev/agentarch/verify-runner@sha256:debae2f55f3a6b57ccb20b90a221472227981d0b1b4027e5d7edcd7405bc1fde
     default_model: deepseek-flash
     models:
       - deepseek-flash
