@@ -21,11 +21,12 @@ bundles:
     # The coding harness. Its image prints result, pull-request, outcome,
     # report, and head-commit markers and executes the injected gate commands;
     # the pod carries the resource profile and execution cap a checkout needs.
-    # Digest-pinned from the 0.7.0 multi-arch publish (injected gate commands,
-    # framed report markers, and the bounded in-pod gate-fix loop); a tag would
-    # make the snapshot's digest lie about what runs.
+    # Digest-pinned from the 0.8.0 multi-arch publish (injected gate commands,
+    # framed report markers, configurable in-pod gate-fix retries, and
+    # mounted-secret diff scanning); a tag would make the snapshot's digest lie
+    # about what runs.
     kind: coding
-    image: ghcr.io/agentarchdev/agentarch/coding-harness@sha256:10fd6ad6452d58c2284f3ba64de2672c040fbcc1da4ae4122c5110fdbeecb1da
+    image: ghcr.io/agentarchdev/agentarch/coding-harness@sha256:e78a457be788b083f2d09224b55e9a76a435cfb3b2f0c9633b1b7e627a288864
     default_model: deepseek-flash
     models:
       - deepseek-flash
@@ -44,14 +45,15 @@ bundles:
   verify:
     # The independent verifier. It fetches the exact target commit read-only,
     # runs the checks in this list, asks the verifier model for a review, and
-    # emits framed pass/fail findings markers. Digest-pinned from the 0.7.0
-    # multi-arch publish (framed markers, exact head-commit check, non-empty
-    # model review, and full base-to-head diff); a tag would make the snapshot's
-    # digest lie about what runs.
+    # emits framed pass/fail findings markers. Digest-pinned from the 0.8.0
+    # multi-arch publish (structured verifier rubric, verifier_model selection,
+    # framed markers, exact head-commit check, non-empty model review, and full
+    # base-to-head diff); a tag would make the snapshot's digest lie about what
+    # runs.
     # These checks run in the Repo Companion repository with the runner's Go
     # toolchain; module downloads use the egress proxy's Go module host allow-list.
     kind: verify
-    image: ghcr.io/agentarchdev/agentarch/verify-runner@sha256:ef1fe9f1910d7b1f2e9eb9ffd08f0f5c90d7d9a2533829017530e8175ae6bf54
+    image: ghcr.io/agentarchdev/agentarch/verify-runner@sha256:1d87de47fb4d7d4c7d76bb3fe79732700c291ef51cdff61bc94e6633f6279b63
     default_model: deepseek-flash
     models:
       - deepseek-flash
