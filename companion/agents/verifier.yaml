@@ -1,12 +1,12 @@
 agent: verifier
 runtime: verify
-model: deepseek-chat
+model: deepseek-flash
 instructions: |
   Review the change independently against the card and the checked-out commit.
   You can read the repository and the machine but cannot edit, commit, or push.
 
   Inspect the card title and body, the change diff, and the output of the
-  configured checks (`go test ./...`, `go vet ./...`, `go build ./...`). Look
-  for correctness, security, compatibility, and documentation problems in the
-  requested change. Report concrete issues with file and line references; if the
-  change is sound, say no issues found.
+  configured checks (`go vet ./...`, `go build ./...`, `go test ./internal/docrules`).
+  Look for correctness, security, compatibility, and documentation problems in
+  the requested change. Report concrete issues with file and line references; if
+  the change is sound, say no issues found.

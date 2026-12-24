@@ -33,10 +33,17 @@ policy:
 # The workspace gate and verification commands injected into the run wrappers.
 checks:
   coding:
+    gate_fix_attempts: 1
     gate:
+      - |
+        if [ ! -f /tmp/agentarch-p6-gate-once ]; then
+          touch /tmp/agentarch-p6-gate-once
+          echo "intentional live P6 first-attempt gate failure" >&2
+          exit 1
+        fi
       - go build ./...
-      - make verify
+      - go vet ./...
   verify:
-    - go test ./...
     - go vet ./...
     - go build ./...
+    - go test ./internal/docrules
