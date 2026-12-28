@@ -19,6 +19,7 @@ values, and the same tree works on any installation.
 │   ├── factory.yaml                      defaults, board mapping and run policy
 │   ├── squad.yaml                        card columns, stages and limits
 │   ├── members.yaml                      GitHub login to member attribution
+│   ├── workflows/                        optional: specialist workflow definitions
 │   ├── agents/
 │   │   ├── implementation.yaml           coding agent for the companion repo
 │   │   └── verifier.yaml                 independent verifier agent
@@ -61,6 +62,18 @@ field. Comments and ordering are free; they never change a version.
   the stable member id `member-bolacha` for card, run, and ledger attribution.
 - **Agents.** `companion/agents/*.yaml` describes one run: its name, runtime,
   model, selected skills, and instructions.
+- **Specialist workflows.** An optional `companion/workflows/<name>.yaml` file
+  defines a bounded read-only specialist workflow: one to four `kind: verify`
+  agents from this workspace, required timeout and budget limits, output
+  switches (`card_comment`, `pr_comment`, `gate_evidence`), and optional
+  advisory `column` triggers validated against `companion/squad.yaml`. An
+  advisory trigger starts when a card enters or parks at that column, runs its
+  verify agents on the linked pull request head, stores a fail-closed result,
+  optionally comments on the card and pull request, and adds the result to
+  review-gate evidence. It never moves a card or approves a gate. This workspace
+  does not declare any workflow yet. The validator image pinned in
+  `.github/workflows/validate.yml` predates `workflows/`; bump that
+  `validator-image` digest in the same pull request that adds a workflow file.
 - **Skill content.** `companion/skills/<name>/SKILL.md` is UTF-8 text published
   as an immutable ConfigMap and mounted read-only for the run. A skill named in
   an agent must resolve to either a bundle skill or a workspace skill, not both.
@@ -92,8 +105,9 @@ This tree cannot change, and must never contain:
 ## Changing a workspace
 
 1. Branch, edit the tree, and open a pull request against `main`. A change to
-   `companion/agents/`, `companion/skills/`, `companion/factory.yaml`,
-   `companion/squad.yaml`, or `companion/members.yaml` needs the workspace
+   `companion/agents/`, `companion/workflows/`, `companion/skills/`,
+   `companion/factory.yaml`, `companion/squad.yaml`, or `companion/members.yaml`
+   needs the workspace
    owner's review; a change to `catalog.yaml`, the workflow, or this README
    follows `CODEOWNERS` and needs the platform owner. Open changes as pull
    requests; do not push directly to `main`.
