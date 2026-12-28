@@ -70,8 +70,12 @@ field. Comments and ordering are free; they never change a version.
   advisory trigger starts when a card enters or parks at that column, runs its
   verify agents on the linked pull request head, stores a fail-closed result,
   optionally comments on the card and pull request, and adds the result to
-  review-gate evidence. It never moves a card or approves a gate. This workspace
-  does not declare any workflow yet. The validator image pinned in
+  review-gate evidence. A `squad.yaml` stage with `action: workflow` and
+  `workflow:` or `workflows:` runs one or more definitions as a blocking stage:
+  the card waits for all results and routes on their joined result through a
+  fenced card-workflow board move and summary comment. A specialist workflow
+  itself never moves a card or approves a gate. This workspace does not declare
+  any workflow yet. The validator image pinned in
   `.github/workflows/validate.yml` predates `workflows/`; bump that
   `validator-image` digest in the same pull request that adds a workflow file.
 - **Skill content.** `companion/skills/<name>/SKILL.md` is UTF-8 text published
