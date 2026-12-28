@@ -14,3 +14,5 @@ triggers:
     column: Review
     mode: advisory
   - on: manual
+  - on: pull_request
+    actions: [opened, synchronize]
