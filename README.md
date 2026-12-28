@@ -20,9 +20,12 @@ values, and the same tree works on any installation.
 │   ├── squad.yaml                        card columns, stages and limits
 │   ├── members.yaml                      GitHub login to member attribution
 │   ├── workflows/                        optional: specialist workflow definitions
+│   ├── workflows/
+│   │   └── security-review.yaml          advisory specialist workflow on Review
 │   ├── agents/
 │   │   ├── implementation.yaml           coding agent for the companion repo
-│   │   └── verifier.yaml                 independent verifier agent
+│   │   ├── verifier.yaml                 independent verifier agent
+│   │   └── security-reviewer.yaml        security-focused verify agent
 │   └── skills/
 │       └── verify-companion-change/
 │           └── SKILL.md                  verification checklist
@@ -76,10 +79,10 @@ field. Comments and ordering are free; they never change a version.
   `workflow:` or `workflows:` runs one or more definitions as a blocking stage:
   the card waits for all results and routes on their joined result through a
   fenced card-workflow board move and summary comment. A specialist workflow
-  itself never moves a card or approves a gate. This workspace does not declare
-  any workflow yet. The validator image pinned in
-  `.github/workflows/validate.yml` predates `workflows/`; bump that
-  `validator-image` digest in the same pull request that adds a workflow file.
+  itself never moves a card or approves a gate. This workspace declares
+  `companion/workflows/security-review.yaml`: it runs the `security-reviewer`
+  verify agent as an advisory column trigger when a card enters `Review`, and
+  can also be started on request with `on: manual`.
 - **Skill content.** `companion/skills/<name>/SKILL.md` is UTF-8 text published
   as an immutable ConfigMap and mounted read-only for the run. A skill named in
   an agent must resolve to either a bundle skill or a workspace skill, not both.

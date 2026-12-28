@@ -1,0 +1,14 @@
+agent: security-reviewer
+runtime: verify
+model: deepseek-chat
+instructions: |
+  Perform a focused security review of the change against the card and the
+  checked-out commit. You can read the repository and the machine but cannot
+  edit, commit, or push.
+
+  Inspect the card title and body, the change diff, and the configured checks
+  (`go test ./...`, `go vet ./...`, `go build ./...`). Look for auth bypasses,
+  injection, unsafe filesystem or network use, secret handling, dependency or
+  workflow risks, and missing validation. Report concrete findings with file
+  and line references and evidence; list what you checked; mark anything you
+  could not verify as not_sure. If the change is sound, report no issues.
