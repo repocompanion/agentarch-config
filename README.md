@@ -19,9 +19,13 @@ values, and the same tree works on any installation.
 │   ├── factory.yaml                      defaults, board mapping and run policy
 │   ├── squad.yaml                        card columns, stages and limits
 │   ├── members.yaml                      GitHub login to member attribution
+│   ├── workflows/                        optional: specialist workflow definitions
+│   ├── workflows/
+│   │   └── security-review.yaml          advisory specialist workflow on Review
 │   ├── agents/
 │   │   ├── implementation.yaml           coding agent for the companion repo
-│   │   └── verifier.yaml                 independent verifier agent
+│   │   ├── verifier.yaml                 independent verifier agent
+│   │   └── security-reviewer.yaml        security-focused verify agent
 │   └── skills/
 │       └── verify-companion-change/
 │           └── SKILL.md                  verification checklist
@@ -61,6 +65,24 @@ field. Comments and ordering are free; they never change a version.
   the stable member id `member-bolacha` for card, run, and ledger attribution.
 - **Agents.** `companion/agents/*.yaml` describes one run: its name, runtime,
   model, selected skills, and instructions.
+- **Specialist workflows.** An optional `companion/workflows/<name>.yaml` file
+  defines a bounded read-only specialist workflow: one to four `kind: verify`
+  agents from this workspace, required timeout and budget limits, output
+  switches (`card_comment`, `pr_comment`, `gate_evidence`), and optional
+  advisory `column` triggers validated against `companion/squad.yaml` or
+  `on: pull_request` triggers (bounded actions, default opened/synchronize)
+  that start cardless workflows from same-repository pull request deliveries. An
+  advisory trigger starts when a card enters or parks at that column, runs its
+  verify agents on the linked pull request head, stores a fail-closed result,
+  optionally comments on the card and pull request, and adds the result to
+  review-gate evidence. A `squad.yaml` stage with `action: workflow` and
+  `workflow:` or `workflows:` runs one or more definitions as a blocking stage:
+  the card waits for all results and routes on their joined result through a
+  fenced card-workflow board move and summary comment. A specialist workflow
+  itself never moves a card or approves a gate. This workspace declares
+  `companion/workflows/security-review.yaml`: it runs the `security-reviewer`
+  verify agent as an advisory column trigger when a card enters `Review`, and
+  can also be started on request with `on: manual`.
 - **Skill content.** `companion/skills/<name>/SKILL.md` is UTF-8 text published
   as an immutable ConfigMap and mounted read-only for the run. A skill named in
   an agent must resolve to either a bundle skill or a workspace skill, not both.
@@ -92,8 +114,9 @@ This tree cannot change, and must never contain:
 ## Changing a workspace
 
 1. Branch, edit the tree, and open a pull request against `main`. A change to
-   `companion/agents/`, `companion/skills/`, `companion/factory.yaml`,
-   `companion/squad.yaml`, or `companion/members.yaml` needs the workspace
+   `companion/agents/`, `companion/workflows/`, `companion/skills/`,
+   `companion/factory.yaml`, `companion/squad.yaml`, or `companion/members.yaml`
+   needs the workspace
    owner's review; a change to `catalog.yaml`, the workflow, or this README
    follows `CODEOWNERS` and needs the platform owner. Open changes as pull
    requests; do not push directly to `main`.

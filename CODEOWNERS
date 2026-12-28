@@ -10,6 +10,7 @@
 
 # The Repo Companion workspace: defaults, board routing, agents and skill content.
 /companion/              @bolacha
+/companion/workflows/    @bolacha
 
 # Lessons are gated like the mechanism: a lesson change needs the owner's review
 # even though it lives inside the workspace.
