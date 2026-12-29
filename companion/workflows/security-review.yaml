@@ -9,6 +9,7 @@ outputs:
   card_comment: true
   pr_comment: true
   gate_evidence: true
+  request_rework: true
 triggers:
   - on: column
     column: Review
