@@ -9,6 +9,7 @@ outputs:
   card_comment: true
   pr_comment: true
   gate_evidence: true
+  request_rework: true
 triggers:
   - on: column
     column: Review
@@ -16,3 +17,6 @@ triggers:
   - on: manual
   - on: pull_request
     actions: [opened, synchronize]
+  - on: column
+    column: Done
+    mode: advisory
