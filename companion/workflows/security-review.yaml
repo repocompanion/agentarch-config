@@ -16,7 +16,3 @@ triggers:
   - on: manual
   - on: pull_request
     actions: [opened, synchronize]
-  - on: schedule
-    every: 1h
-    repository: repocompanion/companion
-    ref: main

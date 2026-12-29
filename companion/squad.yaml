@@ -27,12 +27,6 @@ stages:
   - column: In Progress
     action: none
     priority: 25
-  - column: Security
-    action: workflow
-    workflow: security-review
-    priority: 26
-    on_success: Review
-    on_failure: Blocked
   - column: Blocked
     action: agent
     role: developer
