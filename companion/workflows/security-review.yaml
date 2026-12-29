@@ -3,7 +3,7 @@ description: Security review of a Repo Companion change.
 agents:
   - security-reviewer
 limits:
-  timeout_seconds: 900
+  timeout_seconds: 1
   budget_usd: 0.50
 outputs:
   card_comment: true
